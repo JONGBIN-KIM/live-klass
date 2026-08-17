@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Waiting Room Control · LiveKlass</title>
+  <link rel="stylesheet" href="/assets/waiting-room.css">
+  <script src="/assets/admin-waiting-room.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="운영 메뉴">
+      <a class="brand" href="/"><span class="brand-mark">L</span><span>LiveKlass</span></a>
+      <nav class="side-nav">
+        <a href="#overview" class="active"><span>⌁</span>Traffic overview</a>
+        <a href="#courses"><span>◫</span>Waiting rooms</a>
+        <a href="/store/course.html"><span>↗</span>Store preview</a>
+      </nav>
+      <div class="architecture-note">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div><strong>Origin shield</strong><small>Redis watermark · 1s tick</small></div>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">OPERATIONS / WAITING ROOMS</p>
+          <h1>상품 상세 트래픽 제어</h1>
+        </div>
+        <form id="operator-form" class="operator-form" aria-label="로컬 운영자 인증">
+          <label for="operator-id">Creator ID</label>
+          <input id="operator-id" name="operatorId" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="예: 1001" required>
+          <button class="button button-secondary" type="submit">연결</button>
+        </form>
+      </header>
+
+      <div id="announcement" class="announcement" role="status" aria-live="polite" hidden></div>
+
+      <section id="overview" class="metric-grid" aria-label="대기열 요약">
+        <article class="metric-card accent">
+          <span>표시 중 활성 대기실</span>
+          <strong id="metric-active">—</strong>
+          <small id="metric-health">연결 전</small>
+        </article>
+        <article class="metric-card">
+          <span>표시 중 순번 미도달</span>
+          <strong id="metric-waiting">—</strong>
+          <small>issued − serving</small>
+        </article>
+        <article class="metric-card">
+          <span>표시 중 순번 도달 경계</span>
+          <strong id="metric-serving">—</strong>
+          <small>현재 generation 기준</small>
+        </article>
+        <article class="metric-card">
+          <span>표시 중 초당 입장 한도</span>
+          <strong id="metric-capacity">—</strong>
+          <small>활성 상품 admission rate 합계</small>
+        </article>
+      </section>
+
+      <section id="courses" class="panel course-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">COURSE CONTROL</p>
+            <h2>내 상품 대기실</h2>
+          </div>
+          <div class="refresh-control">
+            <span id="last-updated">아직 동기화되지 않음</span>
+            <button id="refresh-button" class="icon-button" type="button" aria-label="지금 새로고침">↻</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr>
+              <th scope="col">상품</th>
+              <th scope="col">적용 모드</th>
+              <th scope="col">미도달 / 발급</th>
+              <th scope="col">Serving</th>
+              <th scope="col">입장 정책</th>
+              <th scope="col"><span class="sr-only">관리</span></th>
+            </tr>
+            </thead>
+            <tbody id="course-rows">
+            <tr class="placeholder-row"><td colspan="6">Creator ID를 입력하면 운영 현황을 불러옵니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel explainer-panel" aria-labelledby="watermark-title">
+        <div>
+          <p class="eyebrow">ADMISSION MODEL</p>
+          <h2 id="watermark-title">사람을 옮기지 않고 경계만 전진합니다</h2>
+        </div>
+        <ol class="flow-steps">
+          <li><span>01</span><div><strong>issued</strong><small>최초 진입에 원자적 순번 1개 발급</small></div></li>
+          <li><span>02</span><div><strong>serving</strong><small>1초마다 admission rate만큼 입장 가능 순번 전진</small></div></li>
+          <li><span>03</span><div><strong>admission budget</strong><small>순번 도달 뒤 rate·burst 예산을 얻어야 신규 입장</small></div></li>
+          <li><span>04</span><div><strong>signed cookie</strong><small>허가 뒤 reentry window 동안 같은 입장 권한 재사용</small></div></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="control-dialog" class="control-dialog" aria-labelledby="dialog-title">
+    <form id="control-form" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">POLICY</p><h2 id="dialog-title">대기실 정책</h2></div>
+        <button class="icon-button" value="cancel" aria-label="닫기">×</button>
+      </div>
+      <p id="dialog-course" class="dialog-course"></p>
+      <p id="dialog-hint" class="dialog-hint" hidden></p>
+      <input id="dialog-course-id" type="hidden">
+      <fieldset class="mode-selector">
+        <legend>수동 제어</legend>
+        <label><input type="radio" name="overrideMode" value="AUTO"><span><strong>AUTO</strong><small>최신 자동 신호를 따름</small></span></label>
+        <label><input type="radio" name="overrideMode" value="FORCE_ON"><span><strong>FORCE ON</strong><small>자동 OFF보다 우선해 대기실 적용</small></span></label>
+        <label><input type="radio" name="overrideMode" value="FORCE_OFF"><span><strong>FORCE OFF</strong><small>자동 ON보다 우선해 즉시 해제</small></span></label>
+      </fieldset>
+      <fieldset class="automatic-selector">
+        <legend>자동 신호 시뮬레이션</legend>
+        <label><input type="radio" name="automaticMode" value="ON"> ON</label>
+        <label><input type="radio" name="automaticMode" value="OFF"> OFF</label>
+        <button id="save-automatic" class="button button-secondary" type="button">자동 신호 적용</button>
+      </fieldset>
+      <div class="form-grid">
+        <label>초당 입장 허용량<input id="admission-rate" type="number" min="1" max="1000000" required><small>serving 전진 및 token refill 속도</small></label>
+        <label>순간 허용량<input id="burst-capacity" type="number" min="1" max="1000000" required><small>동시에 허용할 신규 admission 상한</small></label>
+        <label>재진입 시간(초)<input id="reentry-window" type="number" min="1" max="3600" required><small>기본 30초 · 새로고침 시 같은 권한 사용</small></label>
+      </div>
+      <div class="rate-preview"><span>현재 정책</span><strong id="rate-preview">—</strong><small>rate / burst / reentry</small></div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel">취소</button>
+        <button id="save-policy" class="button button-primary" type="submit" value="default">정책 적용</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

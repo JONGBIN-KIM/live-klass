@@ -1,0 +1,5 @@
+ALTER TABLE course
+    MODIFY COLUMN title VARCHAR(100)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+    MODIFY COLUMN description VARCHAR(2000)
+        CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL;

@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 120
+      minimum-idle: 2
+      connection-timeout: 5000
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+liveklass:
+  security:
+    demo-header-enabled: true
+  enrollment:
+    hold-duration: PT10M
+    cancellation-window: P7D
+  expiration:
+    enabled: false
+    fixed-delay: PT5S
+    initial-delay: PT5S
+    batch-size: 200
+    lease-duration: PT30S
+    retry-base-delay: PT1S
+    retry-max-delay: PT1M
+  waiting-room:
+    enabled: true
+    tick-enabled: false
+    tick-interval: PT1S
+    mode-sync-interval: PT1M
+    initial-delay: PT0S
+    default-admission-rate-per-second: 20
+    default-burst-capacity: 20
+    reentry-window-duration: PT30S
+    queued-ticket-ttl: PT2H
+    cookie-name: LK_WAITING_ROOM
+    secure-cookie: false
+    ticket-secret: test-only-waiting-room-secret-change-me
+
+logging:
+  level:
+    org.testcontainers: INFO
+    io.liveklass.enrollment: WARN

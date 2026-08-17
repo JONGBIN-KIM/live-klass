@@ -1,0 +1,30 @@
+.gradle/
+build/
+out/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Local-only configuration and secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.key
+*.keystore
+*.p12
+*.pfx
+*.pem
+
+# Operating system and runtime output
+.DS_Store
+*.log
+logs/
+hs_err_pid*.log
+replay_pid*.log
+*.hprof

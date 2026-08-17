@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Class Detail · LiveKlass</title>
+  <link rel="stylesheet" href="/assets/waiting-room.css">
+  <script src="/assets/store-course.js" defer></script>
+</head>
+<body class="store-body">
+  <header class="store-header">
+    <a class="brand store-brand" href="/"><span class="brand-mark">L</span><span>LiveKlass</span></a>
+    <nav><a href="/admin/waiting-room.html">운영 대시보드</a></nav>
+  </header>
+
+  <main class="store-main">
+    <form id="course-lookup" class="course-lookup" aria-label="상품 조회">
+      <label for="course-id">Class ID</label>
+      <input id="course-id" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="상품 ID" required>
+      <button class="button button-primary" type="submit">상세 열기</button>
+    </form>
+
+    <section id="lookup-empty" class="store-empty">
+      <span class="store-empty-icon">⌁</span>
+      <h1>확인할 상품을 선택하세요</h1>
+      <p>대기실이 켜진 상품은 순번을 발급받고, 통과 뒤 기본 30초 동안 같은 입장 허가를 다시 사용할 수 있습니다.</p>
+    </section>
+
+    <section id="waiting-view" class="waiting-view" hidden aria-labelledby="waiting-title">
+      <div class="waiting-orbit" aria-hidden="true"><span></span><span></span><span></span><b id="queue-number-orbit">—</b></div>
+      <p class="eyebrow">VIRTUAL WAITING ROOM</p>
+      <h1 id="waiting-title" tabindex="-1">잠시만 기다려 주세요</h1>
+      <p class="waiting-copy">상세 페이지를 안정적으로 열기 위해 순서대로 입장하고 있습니다.</p>
+      <div class="queue-stats">
+        <article><span>내 번호</span><strong id="queue-number">—</strong></article>
+        <article><span>순번상 앞</span><strong id="people-ahead">—</strong></article>
+        <article><span>예상 시간</span><strong id="estimated-wait">—</strong></article>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span id="waiting-progress"></span></div>
+      <p id="poll-status" class="poll-status" role="status" aria-live="polite">입장 가능 여부를 확인하고 있습니다.</p>
+    </section>
+
+    <section id="error-view" class="store-error" hidden role="alert">
+      <span>!</span><h1 id="error-title" tabindex="-1">상세를 불러오지 못했습니다</h1><p id="error-message"></p>
+      <button id="retry-button" class="button button-secondary" type="button">다시 시도</button>
+    </section>
+
+    <article id="course-view" class="course-detail" hidden>
+      <div class="course-hero">
+        <div class="course-hero-copy">
+          <span id="course-status" class="status-pill"></span>
+          <h1 id="course-title" tabindex="-1"></h1>
+          <p id="course-description"></p>
+          <dl class="course-meta">
+            <div><dt>클래스 일정</dt><dd id="course-period"></dd></div>
+            <div><dt>남은 자리</dt><dd id="course-capacity"></dd></div>
+          </dl>
+        </div>
+        <aside class="purchase-card">
+          <span>수강 금액</span><strong id="course-price"></strong>
+          <label for="student-id">Student ID</label>
+          <input id="student-id" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="로컬 사용자 ID">
+          <button id="enroll-button" class="button button-primary" type="button">수강 신청</button>
+          <p id="enrollment-result" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+      <nav class="detail-tabs" aria-label="상품 상세 섹션">
+        <a href="#introduction">소개</a><a href="#curriculum">커리큘럼</a><a href="#guide">수강 안내</a>
+      </nav>
+      <section id="introduction" class="detail-section"><p class="eyebrow">INTRODUCTION</p><h2>클래스 소개</h2><p id="course-description-long"></p></section>
+      <section id="curriculum" class="detail-section"><p class="eyebrow">CURRICULUM</p><h2>라이브 학습 흐름</h2><div class="curriculum-list"><div><span>01</span><strong>상품 상세 확인</strong><small>소개와 일정을 확인합니다.</small></div><div><span>02</span><strong>수강 신청</strong><small>유료 상품은 10분 결제 점유가 시작됩니다.</small></div><div><span>03</span><strong>확정 또는 반환</strong><small>확정·취소·만료가 좌석 상태머신으로 처리됩니다.</small></div></div></section>
+      <section id="guide" class="detail-section"><p class="eyebrow">GUIDE</p><h2>안정적인 수강 신청</h2><p>대기실은 상세 진입 트래픽만 완화합니다. 최종 좌석은 데이터베이스 트랜잭션이 판정하므로, 입장했다고 좌석이 보장되지는 않습니다.</p></section>
+    </article>
+  </main>
+</body>
+</html>

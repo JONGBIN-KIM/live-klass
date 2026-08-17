@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: liveklass-enrollment
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/liveklass?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:liveklass}
+    password: ${DB_PASSWORD:local-liveklass}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:3000}
+      validation-timeout: ${DB_VALIDATION_TIMEOUT_MS:1000}
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SET SESSION innodb_lock_wait_timeout = ${DB_LOCK_WAIT_TIMEOUT_SECONDS:2}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: ${REDIS_TIMEOUT:1s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:1s}
+      repositories:
+        enabled: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  shutdown: graceful
+
+management:
+  health:
+    redis:
+      enabled: ${REDIS_HEALTH_ENABLED:false}
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,waitingRoomReadiness
+
+liveklass:
+  security:
+    demo-header-enabled: false
+  enrollment:
+    hold-duration: PT10M
+    cancellation-window: ${ENROLLMENT_CANCELLATION_WINDOW:P7D}
+  expiration:
+    enabled: true
+    fixed-delay: PT5S
+    initial-delay: PT5S
+    batch-size: 200
+    lease-duration: PT30S
+    retry-base-delay: PT1S
+    retry-max-delay: PT1M
+  waiting-room:
+    enabled: ${WAITING_ROOM_ENABLED:false}
+    tick-enabled: ${WAITING_ROOM_TICK_ENABLED:true}
+    tick-interval: ${WAITING_ROOM_TICK_INTERVAL:PT1S}
+    mode-sync-interval: ${WAITING_ROOM_MODE_SYNC_INTERVAL:PT5S}
+    initial-delay: ${WAITING_ROOM_INITIAL_DELAY:PT0S}
+    default-admission-rate-per-second: ${WAITING_ROOM_ADMISSION_RATE_PER_SECOND:20}
+    default-burst-capacity: ${WAITING_ROOM_BURST_CAPACITY:20}
+    reentry-window-duration: ${WAITING_ROOM_REENTRY_WINDOW_DURATION:PT30S}
+    queued-ticket-ttl: ${WAITING_ROOM_QUEUED_TICKET_TTL:PT2H}
+    cookie-name: ${WAITING_ROOM_COOKIE_NAME:LK_WAITING_ROOM}
+    secure-cookie: ${WAITING_ROOM_SECURE_COOKIE:true}
+    ticket-secret: ${WAITING_ROOM_TICKET_SECRET:}

@@ -1,0 +1,16 @@
+liveklass:
+  security:
+    demo-header-enabled: true
+  waiting-room:
+    enabled: true
+    secure-cookie: false
+    ticket-secret: local-only-waiting-room-secret-change-me
+
+logging:
+  level:
+    io.liveklass.enrollment: INFO
+
+management:
+  health:
+    redis:
+      enabled: true
