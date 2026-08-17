@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: liveklass-enrollment
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: liveklass-enrollment
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
